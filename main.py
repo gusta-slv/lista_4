@@ -3,8 +3,8 @@ import numpy as np
 ## Dados do problema
 gama = 1.0
 mu = 1.0
-N_x = 10
-N_y = 10
+N_x = 50
+N_y = 50
 L_x = 1.0
 L_y = 1.0
 h = 1.0
@@ -376,10 +376,36 @@ while (variacao > TOL_t) and (n < N_steps): ## Avançar no tempo até regime per
         RES_PRIME = max(np.max(np.abs(u_values - u_values_iter)), np.max(np.abs(v_values - v_values_iter)))
         k_iter = k_iter + 1
 
-    ## Fim do transiente
     variacao = max(np.max(np.abs(u_values - u_values_old)), np.max(np.abs(v_values - v_values_old)))
     u_values_old = u_values.copy()
     v_values_old = v_values.copy()
     t = t + dt
     n = n + 1
     print(f"Passo {n}, t = {t:.3f}, iter = {k_iter}, variaçao = {variacao:.2e}")
+
+    ## ================== VERIFICAÇÃO DO ESCOAMENTO ==================
+# 1. Resíduo de massa em cada volume de pressão (deve ser ~0)
+res_massa = np.zeros((N_x, N_y))
+for j in range(N_y):
+    for i in range(N_x):
+        res_massa[i,j] = rho*dy*(u_values[i+1,j] - u_values[i,j]) + rho*dx*(v_values[i,j+1] - v_values[i,j])
+print("Resíduo de massa máximo:", np.max(np.abs(res_massa)))
+
+# 2. Paredes (devem ser exatamente 0)
+print("u nas paredes laterais:", np.max(np.abs(u_values[0,:])), np.max(np.abs(u_values[N_x,:])))
+print("v no fundo e na tampa: ", np.max(np.abs(v_values[:,0])), np.max(np.abs(v_values[:,N_y])))
+
+# 3. Vazão líquida na linha vertical central (cavidade fechada: deve ser ~0)
+print("Vazão em x = 0.5:", np.sum(u_values[N_x//2, :]) * dy)
+
+# 4. Magnitudes (devem ser menores que 1)
+print("max|u|/U =", np.max(np.abs(u_values))/U, "  max|v|/U =", np.max(np.abs(v_values))/U)
+
+# 5. Perfis nas linhas centrais
+print("u/U em x = 0.5 (de baixo p/ cima):")
+print(np.round(u_values[N_x//2, :]/U, 3))
+print("v/U em y = 0.5 (esq. p/ dir.):")
+print(np.round(v_values[:, N_y//2]/U, 3))
+print("min u/U =", np.min(u_values[N_x//2, :])/U,
+      "| max v/U =", np.max(v_values[:, N_y//2])/U,
+      "| min v/U =", np.min(v_values[:, N_y//2])/U)
