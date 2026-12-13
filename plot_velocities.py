@@ -3,7 +3,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 ## ================== ESCOLHA DO CASO ==================
-arquivo = "resultados/resultado_wuds_N10_Re100.npz"     ## arquivo salvo pelo código principal
+arquivo = "resultados/resultado_expo_N50_Re1000.npz"     ## arquivo salvo pelo código principal
 
 ## ================== LEITURA DOS RESULTADOS ==================
 dados = np.load(arquivo)
@@ -59,7 +59,7 @@ ax.set_ylim(-0.05, L_y + 0.08)
 ax.set_aspect("equal")
 ax.set_xlabel("x"); ax.set_ylabel("y")
 ax.set_title(f"u: azul, v: vermelho, tampa U: verde - {esquema}, Re = {Re}, malha {N_x}x{N_y}")
-plt.savefig(f"resultados/grid_velocidades_{esquema}_N{N_x}_Re{Re}.png", dpi=150, bbox_inches="tight")
+plt.savefig(f"resultados/{esquema}/grid_velocidades_{esquema}_N{N_x}_Re{Re}.png", dpi=150, bbox_inches="tight")
 
 
 ## ================== TABELAS DAS VELOCIDADES DO GRID (u/U e v/U) ==================
@@ -78,12 +78,12 @@ for j in range(N_y, -1, -1):
     print(f"{y_v[j]:8.3f} " + "".join(f"{v_values[i,j]/U:8.3f}" for i in range(N_x)))
 
 ## Salva as duas tabelas em texto separado por tabulação (cola direto no Word / Planilhas)
-with open(f"resultados/tabela_u_{esquema}_N{N_x}_Re{Re}.txt", "w") as f:
+with open(f"resultados/{esquema}/tabela_u_{esquema}_N{N_x}_Re{Re}.txt", "w") as f:
     f.write("y \\ x\t" + "\t".join(f"{x:.3f}" for x in x_u) + "\n")
     f.write("1.000 (tampa)\t" + "\t".join(f"{u_CC_top/U:.3f}" for x in x_u) + "\n")
     for j in range(N_y - 1, -1, -1):
         f.write(f"{y_values[j]:.3f}\t" + "\t".join(f"{u_values[i,j]/U:.3f}" for i in range(N_x + 1)) + "\n")
-with open(f"resultados/tabela_v_{esquema}_N{N_x}_Re{Re}.txt", "w") as f:
+with open(f"resultados/{esquema}/tabela_v_{esquema}_N{N_x}_Re{Re}.txt", "w") as f:
     f.write("y \\ x\t" + "\t".join(f"{x:.3f}" for x in x_values) + "\n")
     for j in range(N_y, -1, -1):
         f.write(f"{y_v[j]:.3f}\t" + "\t".join(f"{v_values[i,j]/U:.3f}" for i in range(N_x)) + "\n")
@@ -108,8 +108,8 @@ df_v = pd.DataFrame(v_values[:, ::-1].T / U,
 df_v.index.name = "y \\ x"
 
 ## Salvar: CSV no padrão brasileiro (abre direto no Excel) e Excel com as duas abas
-df_u.round(3).to_csv(f"resultados/tabela_u_{esquema}_N{N_x}_Re{Re}.csv", sep=";", decimal=",")
-df_v.round(3).to_csv(f"resultados/tabela_v_{esquema}_N{N_x}_Re{Re}.csv", sep=";", decimal=",")
+df_u.round(3).to_csv(f"resultados/{esquema}/tabela_u_{esquema}_N{N_x}_Re{Re}.csv", sep=";", decimal=",")
+df_v.round(3).to_csv(f"resultados/{esquema}/tabela_v_{esquema}_N{N_x}_Re{Re}.csv", sep=";", decimal=",")
 with pd.ExcelWriter(f"resultados/tabelas_{esquema}_N{N_x}_Re{Re}.xlsx") as planilha:
     df_u.round(3).to_excel(planilha, sheet_name="u_U")
     df_v.round(3).to_excel(planilha, sheet_name="v_U")
@@ -130,7 +130,7 @@ for ax, df, titulo in zip(eixos, [df_u, df_v], ["u/U", "v/U"]):
                 ax.text(b, a, f"{df.values[a, b]:.2f}", ha="center", va="center", fontsize=7, color=cor)
     fig.colorbar(im, ax=ax)
 plt.tight_layout()
-plt.savefig(f"resultados/abelas_{esquema}_N{N_x}_Re{Re}.png", dpi=150, bbox_inches="tight")
+plt.savefig(f"resultados/{esquema}/tabelas_{esquema}_N{N_x}_Re{Re}.png", dpi=150, bbox_inches="tight")
 
 plt.show()
 

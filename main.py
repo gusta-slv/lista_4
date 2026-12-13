@@ -9,7 +9,7 @@ L_x = 1.0 ## Comprimento do domínio em x
 L_y = 1.0 ## Comprimento do domínio em y
 h = 1.0
 rho = 1.0
-Re = 100  ## 100 ou 1000
+Re = 1000  ## 100 ou 1000
 
 U = Re * mu / (rho * h)
 
@@ -105,7 +105,7 @@ BP_arr = np.zeros((N_x,N_y))
 ## Definições da dinâmica do problema
 transiente = True ## Define se será avaliado o problema com transiente (True) ou no regime permanente (False)
 metodo = "tdma"
-esquema = "wuds"
+esquema = "expo"
 
 M_P = rho * dx * dy
 M_P_0 = rho * dx * dy #Considerando rho constante
@@ -152,6 +152,42 @@ while (variacao > TOL_t) and (n < N_steps): ## Avançar no tempo até regime per
                     beta_n = (1 + 0.005 * (Pe_n**2))/(1 + 0.05 * (Pe_n**2))
                     beta_s = (1 + 0.005 * (Pe_s**2))/(1 + 0.05 * (Pe_s**2))
 
+                if esquema =="uds":
+                    alfa_e = 0.5 * np.sign(Pe_e)
+                    alfa_w = 0.5 * np.sign(Pe_w)
+                    alfa_n = 0.5 * np.sign(Pe_n)
+                    alfa_s = 0.5 * np.sign(Pe_s)
+
+                    beta_e = 1.0
+                    beta_w = 1.0
+                    beta_n = 1.0
+                    beta_s = 1.0
+
+                if esquema == "expo":
+                    ## alfa: forma equivalente sem 0/0
+                    alfa_e = 0.5 - 1.0/(1.0 + np.exp(Pe_e/2))
+                    alfa_w = 0.5 - 1.0/(1.0 + np.exp(Pe_w/2))
+                    alfa_n = 0.5 - 1.0/(1.0 + np.exp(Pe_n/2))
+                    alfa_s = 0.5 - 1.0/(1.0 + np.exp(Pe_s/2))
+
+                    ## Para evitar 0/0, precisamos avaliar o valor de Pe
+                    if abs(Pe_e) > 1.0e-8:
+                        beta_e = Pe_e * np.exp(Pe_e/2) / (np.exp(Pe_e) - 1)
+                    else:
+                        beta_e = 1.0
+                    if abs(Pe_w) > 1.0e-8:
+                        beta_w = Pe_w * np.exp(Pe_w/2) / (np.exp(Pe_w) - 1)
+                    else:
+                        beta_w = 1.0
+                    if abs(Pe_n) > 1.0e-8:
+                        beta_n = Pe_n * np.exp(Pe_n/2) / (np.exp(Pe_n) - 1)
+                    else:
+                        beta_n = 1.0
+                    if abs(Pe_s) > 1.0e-8:
+                        beta_s = Pe_s * np.exp(Pe_s/2) / (np.exp(Pe_s) - 1)
+                    else:
+                        beta_s = 1.0
+
                 AE_u[i,j] = - rho * dy * u_e * (0.5 - alfa_e) + (beta_e * mu * dy/dx)
                 AW_u[i,j] = + rho * dy * u_w * (0.5 + alfa_w) + (beta_w * mu * dy/dx)
                 AN_u[i,j] = - rho * dx * v_n * (0.5 - alfa_n) + (beta_n * mu * dx/dy)
@@ -195,6 +231,42 @@ while (variacao > TOL_t) and (n < N_steps): ## Avançar no tempo até regime per
                     beta_w = (1 + 0.005 * (Pe_w**2))/(1 + 0.05 * (Pe_w**2))
                     beta_n = (1 + 0.005 * (Pe_n**2))/(1 + 0.05 * (Pe_n**2))
                     beta_s = (1 + 0.005 * (Pe_s**2))/(1 + 0.05 * (Pe_s**2))
+
+                if esquema =="uds":
+                    alfa_e = 0.5 * np.sign(Pe_e)
+                    alfa_w = 0.5 * np.sign(Pe_w)
+                    alfa_n = 0.5 * np.sign(Pe_n)
+                    alfa_s = 0.5 * np.sign(Pe_s)
+
+                    beta_e = 1.0
+                    beta_w = 1.0
+                    beta_n = 1.0
+                    beta_s = 1.0
+
+                if esquema == "expo":
+                    ## alfa: forma equivalente sem 0/0
+                    alfa_e = 0.5 - 1.0/(1.0 + np.exp(Pe_e/2))
+                    alfa_w = 0.5 - 1.0/(1.0 + np.exp(Pe_w/2))
+                    alfa_n = 0.5 - 1.0/(1.0 + np.exp(Pe_n/2))
+                    alfa_s = 0.5 - 1.0/(1.0 + np.exp(Pe_s/2))
+
+                    ## Para evitar 0/0, precisamos avaliar o valor de Pe
+                    if abs(Pe_e) > 1.0e-8:
+                        beta_e = Pe_e * np.exp(Pe_e/2) / (np.exp(Pe_e) - 1)
+                    else:
+                        beta_e = 1.0
+                    if abs(Pe_w) > 1.0e-8:
+                        beta_w = Pe_w * np.exp(Pe_w/2) / (np.exp(Pe_w) - 1)
+                    else:
+                        beta_w = 1.0
+                    if abs(Pe_n) > 1.0e-8:
+                        beta_n = Pe_n * np.exp(Pe_n/2) / (np.exp(Pe_n) - 1)
+                    else:
+                        beta_n = 1.0
+                    if abs(Pe_s) > 1.0e-8:
+                        beta_s = Pe_s * np.exp(Pe_s/2) / (np.exp(Pe_s) - 1)
+                    else:
+                        beta_s = 1.0
 
                 AE_v[i,j] = - rho * dy * u_e * (0.5 - alfa_e) + (beta_e * mu * dy/dx)
                 AW_v[i,j] = + rho * dy * u_w * (0.5 + alfa_w) + (beta_w * mu * dy/dx)
@@ -470,6 +542,42 @@ for j in range(N_y):
             beta_w = (1 + 0.005 * (Pe_w**2))/(1 + 0.05 * (Pe_w**2))
             beta_n = (1 + 0.005 * (Pe_n**2))/(1 + 0.05 * (Pe_n**2))
             beta_s = (1 + 0.005 * (Pe_s**2))/(1 + 0.05 * (Pe_s**2))
+
+        if esquema =="uds":
+            alfa_e = 0.5 * np.sign(Pe_e)
+            alfa_w = 0.5 * np.sign(Pe_w)
+            alfa_n = 0.5 * np.sign(Pe_n)
+            alfa_s = 0.5 * np.sign(Pe_s)
+
+            beta_e = 1.0
+            beta_w = 1.0
+            beta_n = 1.0
+            beta_s = 1.0
+
+        if esquema == "expo":
+            ## alfa: forma equivalente sem 0/0
+            alfa_e = 0.5 - 1.0/(1.0 + np.exp(Pe_e/2))
+            alfa_w = 0.5 - 1.0/(1.0 + np.exp(Pe_w/2))
+            alfa_n = 0.5 - 1.0/(1.0 + np.exp(Pe_n/2))
+            alfa_s = 0.5 - 1.0/(1.0 + np.exp(Pe_s/2))
+
+            ## Para evitar 0/0, precisamos avaliar o valor de Pe
+            if abs(Pe_e) > 1.0e-8:
+                beta_e = Pe_e * np.exp(Pe_e/2) / (np.exp(Pe_e) - 1)
+            else:
+                beta_e = 1.0
+            if abs(Pe_w) > 1.0e-8:
+                beta_w = Pe_w * np.exp(Pe_w/2) / (np.exp(Pe_w) - 1)
+            else:
+                beta_w = 1.0
+            if abs(Pe_n) > 1.0e-8:
+                beta_n = Pe_n * np.exp(Pe_n/2) / (np.exp(Pe_n) - 1)
+            else:
+                beta_n = 1.0
+            if abs(Pe_s) > 1.0e-8:
+                beta_s = Pe_s * np.exp(Pe_s/2) / (np.exp(Pe_s) - 1)
+            else:
+                beta_s = 1.0
 
         ## coeficientes (mesma forma das equações de u e v, com gama no lugar de mu)
         A_e = - rho * dy * u_e * (0.5 - alfa_e) + (beta_e * gama * dy/dx)

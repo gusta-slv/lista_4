@@ -3,7 +3,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 ## ================== ESCOLHA DO CASO ==================
-arquivo = "resultados/resultado_wuds_N10_Re100.npz"     ## arquivo salvo pelo código principal
+arquivo = "resultados/resultado_expo_N50_Re1000.npz"     ## arquivo salvo pelo código principal
 
 ## ================== LEITURA DOS RESULTADOS ==================
 dados = np.load(arquivo)
@@ -56,7 +56,7 @@ ax.set_aspect("equal")
 ax.set_xlim(0, L_x); ax.set_ylim(0, L_y)
 ax.set_xlabel("x"); ax.set_ylabel("y")
 ax.set_title(f"Temperatura - {esquema}, Re = {Re}, malha {N_x}x{N_y}")
-plt.savefig(f"resultados/temperatura_{esquema}_N{N_x}_Re{Re}.png", dpi=150, bbox_inches="tight")
+plt.savefig(f"resultados/{esquema}/temperatura_{esquema}_N{N_x}_Re{Re}.png", dpi=150, bbox_inches="tight")
 
 
 ## ================== TABELA DE TEMPERATURA ==================
@@ -86,7 +86,7 @@ if N_x <= 20:
             cor = "black" if df_T.values[a, b] > T_meio else "white"   ## contraste com o fundo
             ax2.text(b, a, f"{df_T.values[a, b]:.3f}", ha="center", va="center", fontsize=7, color=cor)
 fig2.colorbar(im, ax=ax2, label="T")
-plt.savefig(f"resultados/tabela_T_{esquema}_N{N_x}_Re{Re}.png", dpi=150, bbox_inches="tight")
+plt.savefig(f"resultados/{esquema}/tabela_T_{esquema}_N{N_x}_Re{Re}.png", dpi=150, bbox_inches="tight")
 
 
 ## ================== FLUXO DE CALOR POR CONDUÇÃO ==================
@@ -132,6 +132,6 @@ ax3.set_aspect("equal")
 ax3.set_xlim(0, L_x); ax3.set_ylim(0, L_y)
 ax3.set_xlabel("x"); ax3.set_ylabel("y")
 ax3.set_title(f"Condução de calor (-Gamma grad T) - {esquema}, Re = {Re}, malha {N_x}x{N_y}")
-plt.savefig(f"resultados/conducao_{esquema}_N{N_x}_Re{Re}.png", dpi=150, bbox_inches="tight")
+plt.savefig(f"resultados/{esquema}/conducao_{esquema}_N{N_x}_Re{Re}.png", dpi=150, bbox_inches="tight")
 
 plt.show()
