@@ -3,13 +3,13 @@ import numpy as np
 ## Dados do problema
 gama = 1.0
 mu = 1.0
-N_x = 10 ## Tamanho da malha em x
-N_y = 10 ## Tamanho da malha em y
+N_x = 100 ## Tamanho da malha em x
+N_y = 100 ## Tamanho da malha em y
 L_x = 1.0 ## Comprimento do domínio em x
 L_y = 1.0 ## Comprimento do domínio em y
 h = 1.0
 rho = 1.0
-Re = 1000  ## 100 ou 1000
+Re = 100  ## 100 ou 1000
 
 U = Re * mu / (rho * h)
 
@@ -39,7 +39,7 @@ v_CC_right = 0.0
 
 #Limite para verificar se atingiu o equilíbrio
 TOL = 1.0e-6 ## Tolerancia para os resíduos de balanço do movimento e da energia
-max_iter = 20 ## Máximo de iterações em um mesmo VC 
+max_iter = 20 ## Máximo de iterações no PRIME para corrigir calcular o balanço de movimento com as velocidades corrigidas antes de avançar no tempo
 TOL_t = 1.0e-6 ## Tolerância para sair do loop do transiente
 N_steps = 10000 ## Máximo de timesteps, se atingir é porque não chegou no RP
 n_varreduras = 2 ##Varreduras no TDMA da pressão dentro de uma mesma iteração
@@ -52,7 +52,7 @@ y_values = np.linspace(dy/2, L_y - dy/2, N_y) ## Vetor posição Y dos centros d
 u_values = np.zeros((N_x+1, N_y))
 v_values = np.zeros((N_x, N_y+1))
 
-## Estabalecendo as condições de contorno nas faces
+## Estabelecendo as condições de contorno nas faces
 u_values[0,:]   = u_CC_left
 u_values[N_x,:] = u_CC_right
 v_values[:,0]   = v_CC_bot
@@ -196,12 +196,12 @@ while (variacao > TOL_t) and (n < N_steps): ## Avançar no tempo até regime per
                 BP_u[i,j] = A_P_0 * u_values_old[i,j]
                 AP_u[i,j] = AW_u[i,j] + AE_u[i,j] + AN_u[i,j] + AS_u[i,j] + A_P_T
 
-                if j == N_y - 1: ## Se estiver na face do topo, AN_u é zero e BP tem o termo com U_CC_top
+                if j == N_y - 1: ## Se estiver na face do topo, AN_u é zero e BP tem o termo com u_CC_top
                     AN_u[i,j] = 0.0
                     AP_u[i,j] = AW_u[i,j] + AE_u[i,j] + AS_u[i,j] + A_P_T + 2 * mu * dx/dy
                     BP_u[i,j] = BP_u[i,j] + (2 * mu * dx/dy * u_CC_top)
 
-                if j == 0: ## Se estiver na face inferior, AS_u é zero e BP tem o termo com U_CC_bot
+                if j == 0: ## Se estiver na face inferior, AS_u é zero e BP tem o termo com u_CC_bot
                     AS_u[i,j] = 0.0
                     AP_u[i,j] = AW_u[i,j] + AE_u[i,j] + AN_u[i,j] + A_P_T + 2 * mu * dx/dy
                     BP_u[i,j] = BP_u[i,j] + (2 * mu * dx/dy * u_CC_bot)
@@ -276,12 +276,12 @@ while (variacao > TOL_t) and (n < N_steps): ## Avançar no tempo até regime per
                 BP_v[i,j] = A_P_0 * v_values_old[i,j]
                 AP_v[i,j] = AW_v[i,j] + AE_v[i,j] + AN_v[i,j] + AS_v[i,j] + A_P_T
 
-                if i == 0: ## Se estiver na face da esquerda, AW_u é zero e BP tem o termo com U_CC_left
+                if i == 0: ## Se estiver na face da esquerda, AW_v é zero e BP tem o termo com v_CC_left
                     AW_v[i,j] = 0.0
                     AP_v[i,j] = AE_v[i,j] + AN_v[i,j] + AS_v[i,j] + A_P_T + 2 * mu * dy/dx
                     BP_v[i,j] = BP_v[i,j] + (2 * mu * dy/dx * v_CC_left)
 
-                if i == N_x - 1: ## Se estiver na face da direita, AE_u é zero e BP tem o termo com U_CC_right
+                if i == N_x - 1: ## Se estiver na face da direita, AE_v é zero e BP tem o termo com v_CC_right
                     AE_v[i,j] = 0.0
                     AP_v[i,j] = AW_v[i,j] + AN_v[i,j] + AS_v[i,j] + A_P_T + 2 * mu * dy/dx
                     BP_v[i,j] = BP_v[i,j] + (2 * mu * dy/dx * v_CC_right)
@@ -486,7 +486,7 @@ while (variacao > TOL_t) and (n < N_steps): ## Avançar no tempo até regime per
     n = n + 1
     print(f"Passo {n}, t = {t:.3f}, iter = {k_iter}, variaçao = {variacao:.2e}")
 
-    ## ================== VERIFICAÇÃO DO ESCOAMENTO ==================
+## ================== VERIFICAÇÃO DO ESCOAMENTO ==================
 # 1. Resíduo de massa em cada volume de pressão (deve ser ~0)
 res_massa = np.zeros((N_x, N_y))
 for j in range(N_y):
@@ -723,7 +723,7 @@ else:
     print(f"Energia: limite de iterações atingido, resíduo = {RESIDUAL_T:.2e}")
 print("T mínima e máxima:", np.min(phi_values), np.max(phi_values))
 
-## ================== SALVAR RESULTADOS (para o plots_cavidade.py) ==================
+## ================== SALVAR RESULTADOS (para os plots) ==================
 np.savez(f"resultados/resultado_{esquema}_N{N_x}_Re{Re}.npz",
          u=u_values, v=v_values, p=p_values, T=phi_values,
          U=U, Re=Re, N_x=N_x, N_y=N_y, L_x=L_x, L_y=L_y,
